@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pong Game</title>
+    <style>
+        body {
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: black;
+        }
+        canvas {
+            border: 1px solid white;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="pong" width="800" height="400"></canvas>
+    <script>
+        const canvas = document.getElementById('pong');
+        const context = canvas.getContext('2d');
+
+        // Create the pong paddle
+        const paddleWidth = 10;
+        const paddleHeight = 100;
+        const player = { x: 0, y: canvas.height / 2 - paddleHeight / 2, width: paddleWidth, height: paddleHeight, color: 'white', score: 0 };
+        const computer = { x: canvas.width - paddleWidth, y: canvas.height / 2 - paddleHeight / 2, width: paddleWidth, height: paddleHeight, color: 'white', score: 0 };
+
+        // Create the pong ball
+        const ball = { x: canvas.width / 2, y: canvas.height / 2, size: 10, speed: 4, velocityX: 4, velocityY: 4, color: 'white' };
+
+        // Draw the rectangle
+        function drawRect(x, y, width, height, color) {
+            context.fillStyle = color;
+            context.fillRect(x, y, width, height);
+        }
+
+        // Draw the circle
+        function drawArc(x, y, size, color) {
+            context.fillStyle = color;
+            context.beginPath();
+            context.arc(x, y, size, 0, Math.PI * 2, false);
+            context.closePath();
+            context.fill();
+        }
+
+        // Reset the ball and update score
+        function resetBall() {
+            ball.x = canvas.width / 2;
+            ball.y = canvas.height / 2;
+            ball.speed = 4;
+            ball.velocityX = -ball.velocityX;
+        }
+
+        // Update the game
+        function update() {
+            // Move the paddle
+            document.addEventListener('mousemove', (event) => {
+                player.y = event.clientY - paddleHeight / 2;
+            });
+            computer.y += ((ball.y - (computer.y + paddleHeight / 2)) * 0.09);
+
+            // Move the ball
+            ball.x += ball.velocityX;
+            ball.y += ball.velocityY;
+
+            // Ball collision detection
+            if (ball.y + ball.size > canvas.height || ball.y - ball.size < 0) {
+                ball.velocityY = -ball.velocityY;
+            }
+
+            // Paddle collision
+            let playerPaddle = (ball.x < player.x + player.width) && (ball.y > player.y) && (ball.y < player.y + player.height);
+            let computerPaddle = (ball.x > computer.x - computer.width) && (ball.y > computer.y) && (ball.y < computer.y + computer.height);
+
+            if (playerPaddle) {
+                ball.velocityX = -ball.velocityX;
+            } else if (computerPaddle) {
+                ball.velocityX = -ball.velocityX;
+            }
+
+            // Reset ball if out of bounds
+            if (ball.x + ball.size < 0) {
+                computer.score++;
+                resetBall();
+            } else if (ball.x - ball.size > canvas.width) {
+                player.score++;
+                resetBall();
+            }
+        }
+
+        // Draw the game
+        function draw() {
+            drawRect(0, 0, canvas.width, canvas.height, 'black'); // Clear the canvas
+            drawRect(player.x, player.y, player.width, player.height, player.color); // Player paddle
+            drawRect(computer.x, computer.y, computer.width, computer.height, computer.color); // Computer paddle
+            drawArc(ball.x, ball.y, ball.size, ball.color); // Ball
+            context.font = '30px Arial';
+            context.fillStyle = 'white';
+            context.fillText(player.score, canvas.width / 4, canvas.height / 5); // Player score
+            context.fillText(computer.score, 3 * canvas.width / 4, canvas.height / 5); // Computer score
+        }
+
+        // Game loop
+        function game() {
+            update();
+            draw();
+            requestAnimationFrame(game);
+        }
+
+        // Start the game
+        game();
+    </script>
+</body>
+</html>
